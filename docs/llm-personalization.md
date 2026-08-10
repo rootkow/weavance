@@ -145,7 +145,8 @@ and deletion in detail.
 The broad sequence is:
 
 1. Collect meaningful explicit recommendation context.
-2. Define provider data handling and implement the generated-behavior boundary from ADR 0008.
+2. Implement the provider-egress requirements in ADR 0009 and the generated-behavior boundary from
+   ADR 0008.
 3. Add one model-assisted interpretation strategy behind the existing contract.
 4. Add model-assisted recommendation without cross-session learning.
 5. Add user-managed explicit preferences.
@@ -161,5 +162,5 @@ Follow-up documents and decisions will answer:
 - What generated behaviors require refusal, constraint, or review?
 - What evidence may form a learned hypothesis, and how is authority resolved?
 - What can the user inspect, confirm, correct, disable, export, or delete?
-- What provider, retention, and context-minimization rules apply?
+- Which provider and configuration satisfy the data-egress requirements in ADR 0009?
 - What tests and measurements are required before a strategy is promoted?

@@ -35,3 +35,4 @@ nav:
       - "ADR 0006: Bounded recommendation episodes": decisions/0006-bounded-recommendation-episodes.md
       - "ADR 0007: Application-owned semantic safety (superseded)": decisions/0007-cross-strategy-semantic-safety.md
       - "ADR 0008: Separate AI trust boundaries": decisions/0008-ai-trust-boundaries.md
+      - "ADR 0009: Hosted-model data egress": decisions/0009-hosted-model-data-egress.md

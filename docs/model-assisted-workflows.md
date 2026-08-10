@@ -23,7 +23,7 @@ Model integration does not collapse interpretation, policy, and recommendation i
 | Interpretation strategy | Propose structured meaning from a capture | Provider-neutral protocol and deterministic implementation exist |
 | Deterministic policy | Enforce state, user boundaries, eligibility, and references | Implemented |
 | Recommendation strategy | Select among eligible actions and propose one bounded commitment | Versioned deterministic implementation exists; pluggable interface is future work |
-| Provider egress | Minimize and govern context sent outside the application | Accepted; no live provider path exists |
+| Provider egress | Minimize and govern context sent outside the application | Initial requirements accepted in ADR 0009; no live provider path exists |
 | Generated-behavior safety | Constrain application-generated transformations and recommendations | Accepted; not implemented |
 | Personalization eligibility | Admit only appropriate evidence into durable application-owned knowledge | Accepted; no durable personalization exists |
 | User review | Correct or reject proposed task and action meaning | Implemented for tasks and first actions |
@@ -49,7 +49,8 @@ The target interpretation path is:
 Steps 1, 3, 4, 6, 7, and 8 exist today with the deterministic interpreter. That path does not cross
 a provider boundary. A future hosted or local model can implement `CaptureInterpreter` without
 changing the orchestration or canonical task model, but a hosted implementation also needs a
-separately approved data-handling design.
+separately approved provider and the enforcement defined in
+[ADR 0009](decisions/0009-hosted-model-data-egress.md).
 
 Model-assisted interpretation may propose:
 
@@ -154,10 +155,10 @@ it does not generate new language.
 
 This workflow boundary does not decide:
 
-- the first hosted or local model and provider
+- which hosted model and provider satisfy ADR 0009
 - prompt design or provider SDK integration
 - the generated-behavior classifications or enforcement mechanism
-- provider data handling, retention, and context-selection rules
+- provider-specific retention configuration and processing locations
 - the personalization evidence model and precedence rules
 - user-facing controls for learned knowledge and provider data
 - strategy evaluation datasets, thresholds, or promotion gates
