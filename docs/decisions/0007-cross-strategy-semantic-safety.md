@@ -1,6 +1,6 @@
 # ADR 0007: Own semantic safety across the application
 
-- Status: Accepted
+- Status: Superseded by [ADR 0008](0008-ai-trust-boundaries.md)
 - Date: 2026-08-03
 
 ## Context
