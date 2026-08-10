@@ -215,4 +215,6 @@ GitHub Actions runs the same checks against an isolated PostgreSQL service.
   model roles, and staged direction
 - [Model-assisted workflows](docs/model-assisted-workflows.md): interpretation, recommendation,
   re-entry, validation, and degraded behavior
+- [Hosted-model data egress](docs/decisions/0009-hosted-model-data-egress.md): the initial outbound
+  data allowlist and provider requirements
 - [Architecture decisions](docs/decisions): accepted and superseded ADRs
