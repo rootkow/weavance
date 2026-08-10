@@ -17,6 +17,7 @@
 | Re-entry checkpoints | Implemented for optional checkpoint capture, prioritized selection, and traceable consumption |
 | AI trust boundaries | Accepted in ADR 0008; provider egress, generated-behavior safety, and personalization eligibility are not implemented |
 | Hosted-model data egress | Initial allowlist and provider requirements accepted in ADR 0009; not implemented |
+| Initial hosted interpreter provider | Anthropic Claude API with Claude Sonnet 4.6 selected in ADR 0010; not implemented or enabled |
 | Raw capture and complete proposal-history UI | Not designed yet |
 
 The current user-facing path saves a capture, creates a versioned interpretation, and lets the user
@@ -82,7 +83,9 @@ The current deterministic prototype implements user-owned storage, structural va
 policy validation. Provider egress does not occur because there is no live model. Generated-behavior
 safety policy and personalization eligibility remain future implementation work. The first hosted
 interpretation path's data allowlist, enforcement expectations, and provider requirements are
-defined in [ADR 0009](decisions/0009-hosted-model-data-egress.md).
+defined in [ADR 0009](decisions/0009-hosted-model-data-egress.md). The initial provider and model
+are selected in [ADR 0010](decisions/0010-initial-hosted-model-provider.md), subject to its privacy,
+behavior, and evaluation gates.
 
 The interpretation layer converts free-form language and available context into structured
 proposals. A model may suggest task boundaries, possible actions, urgency, duration, or

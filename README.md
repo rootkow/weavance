@@ -217,4 +217,6 @@ GitHub Actions runs the same checks against an isolated PostgreSQL service.
   re-entry, validation, and degraded behavior
 - [Hosted-model data egress](docs/decisions/0009-hosted-model-data-egress.md): the initial outbound
   data allowlist and provider requirements
+- [Initial hosted-model provider](docs/decisions/0010-initial-hosted-model-provider.md): the
+  provider, model, configuration, and activation gates selected for capture interpretation
 - [Architecture decisions](docs/decisions): accepted and superseded ADRs

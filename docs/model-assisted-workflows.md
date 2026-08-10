@@ -4,8 +4,9 @@
 
 This document describes where a language model may participate in Weavance workflows and which
 application layers remain authoritative. It expands the
-[LLM and personalization principles](llm-personalization.md) without choosing a provider, prompt,
-model, or personalization design.
+[LLM and personalization principles](llm-personalization.md) without placing provider details in
+core workflow contracts. The first hosted provider and model are selected separately in
+[ADR 0010](decisions/0010-initial-hosted-model-provider.md).
 
 The interpretation protocol and deterministic fallback are implemented. Recommendation episodes
 and a versioned deterministic selection strategy are also implemented, but a separate pluggable
@@ -23,7 +24,7 @@ Model integration does not collapse interpretation, policy, and recommendation i
 | Interpretation strategy | Propose structured meaning from a capture | Provider-neutral protocol and deterministic implementation exist |
 | Deterministic policy | Enforce state, user boundaries, eligibility, and references | Implemented |
 | Recommendation strategy | Select among eligible actions and propose one bounded commitment | Versioned deterministic implementation exists; pluggable interface is future work |
-| Provider egress | Minimize and govern context sent outside the application | Initial requirements accepted in ADR 0009; no live provider path exists |
+| Provider egress | Minimize and govern context sent outside the application | Requirements accepted in ADR 0009 and initial provider selected in ADR 0010; no live path exists |
 | Generated-behavior safety | Constrain application-generated transformations and recommendations | Accepted; not implemented |
 | Personalization eligibility | Admit only appropriate evidence into durable application-owned knowledge | Accepted; no durable personalization exists |
 | User review | Correct or reject proposed task and action meaning | Implemented for tasks and first actions |
@@ -50,7 +51,8 @@ Steps 1, 3, 4, 6, 7, and 8 exist today with the deterministic interpreter. That 
 a provider boundary. A future hosted or local model can implement `CaptureInterpreter` without
 changing the orchestration or canonical task model, but a hosted implementation also needs a
 separately approved provider and the enforcement defined in
-[ADR 0009](decisions/0009-hosted-model-data-egress.md).
+[ADR 0009](decisions/0009-hosted-model-data-egress.md). ADR 0010 selects Claude Sonnet 4.6 for the
+first evaluation without enabling live output.
 
 Model-assisted interpretation may propose:
 
@@ -155,10 +157,9 @@ it does not generate new language.
 
 This workflow boundary does not decide:
 
-- which hosted model and provider satisfy ADR 0009
 - prompt design or provider SDK integration
 - the generated-behavior classifications or enforcement mechanism
-- provider-specific retention configuration and processing locations
+- how deployment will verify the provider configuration required by ADR 0010
 - the personalization evidence model and precedence rules
 - user-facing controls for learned knowledge and provider data
 - strategy evaluation datasets, thresholds, or promotion gates

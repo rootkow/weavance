@@ -36,3 +36,4 @@ nav:
       - "ADR 0007: Application-owned semantic safety (superseded)": decisions/0007-cross-strategy-semantic-safety.md
       - "ADR 0008: Separate AI trust boundaries": decisions/0008-ai-trust-boundaries.md
       - "ADR 0009: Hosted-model data egress": decisions/0009-hosted-model-data-egress.md
+      - "ADR 0010: Initial hosted-model provider": decisions/0010-initial-hosted-model-provider.md
