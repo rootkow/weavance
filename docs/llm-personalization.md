@@ -7,7 +7,7 @@ in Weavance. It is intentionally a starting point for discussion, not a final ar
 persistence model, provider choice, or implementation plan.
 
 The distinct AI trust boundaries are accepted in
-[ADR 0007](decisions/0007-cross-strategy-semantic-safety.md); their exact enforcement mechanisms
+[ADR 0008](decisions/0008-ai-trust-boundaries.md); their exact enforcement mechanisms
 remain future decisions. Later documents and architecture decisions will define the evidence
 model, user controls, provider data rules, evaluation criteria, and delivery gates.
 
@@ -60,7 +60,7 @@ User-owned storage, disclosure to a provider, generated application behavior, an
 are different boundaries. Provider guardrails may help, but they cannot replace application policy.
 Before live model output or wider deployment, the relevant egress and generated-behavior designs
 must be explicit and evaluated across model-assisted, deterministic, and fallback paths.
-[ADR 0007](decisions/0007-cross-strategy-semantic-safety.md) defines this separation.
+[ADR 0008](decisions/0008-ai-trust-boundaries.md) defines this separation.
 
 ### Important behavior stays bounded
 
@@ -145,7 +145,7 @@ and deletion in detail.
 The broad sequence is:
 
 1. Collect meaningful explicit recommendation context.
-2. Define provider data handling and implement the generated-behavior boundary from ADR 0007.
+2. Define provider data handling and implement the generated-behavior boundary from ADR 0008.
 3. Add one model-assisted interpretation strategy behind the existing contract.
 4. Add model-assisted recommendation without cross-session learning.
 5. Add user-managed explicit preferences.

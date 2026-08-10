@@ -11,7 +11,7 @@ The interpretation protocol and deterministic fallback are implemented. Recommen
 and a versioned deterministic selection strategy are also implemented, but a separate pluggable
 recommendation-strategy interface does not exist yet. The distinct provider-egress,
 generated-behavior, and personalization boundaries are accepted in
-[ADR 0007](decisions/0007-cross-strategy-semantic-safety.md) but are not implemented.
+[ADR 0008](decisions/0008-ai-trust-boundaries.md) but are not implemented.
 
 ## Responsibility split
 

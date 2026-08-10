@@ -88,7 +88,7 @@ emergency guidance. User-owned captures and tasks may mention sensitive or high-
 storing that content does not authorize Weavance to infer a condition, generate professional
 advice, disclose it to a provider, or turn it into a durable trait.
 
-[ADR 0007](decisions/0007-cross-strategy-semantic-safety.md) separates user-owned storage, provider
+[ADR 0008](decisions/0008-ai-trust-boundaries.md) separates user-owned storage, provider
 egress, generated behavior, and personalization eligibility. The current deterministic prototype
 does not call a live provider or personalize across sessions. Its generated-behavior safety policy
 is accepted direction rather than implemented enforcement.

@@ -15,7 +15,7 @@
 | Bounded recommendation episodes | Implemented with a transparent deterministic strategy and persisted context/explanation snapshots |
 | Pre-start responses and reported outcomes | Implemented as append-only episode events |
 | Re-entry checkpoints | Implemented for optional checkpoint capture, prioritized selection, and traceable consumption |
-| AI trust boundaries | Accepted in ADR 0007; provider egress, generated-behavior safety, and personalization eligibility are not implemented |
+| AI trust boundaries | Accepted in ADR 0008; provider egress, generated-behavior safety, and personalization eligibility are not implemented |
 | Raw capture and complete proposal-history UI | Not designed yet |
 
 The current user-facing path saves a capture, creates a versioned interpretation, and lets the user
@@ -38,8 +38,10 @@ before ordinary selection.
 flowchart TD
     UI["Focused UI"] --> API["Application API"]
     API --> STORE["User-owned source and canonical state"]
-    STORE --> SELECT["Provider egress and context selection"]
-    SELECT --> INTERPRET["Interpretation strategy"]
+    STORE --> SELECT["Context selection"]
+    SELECT -->|"Local or deterministic"| INTERPRET["Interpretation strategy"]
+    SELECT -->|"Hosted model"| EGRESS["Provider egress rules"]
+    EGRESS --> INTERPRET
     INTERPRET --> PROPOSAL["Typed proposal"]
     PROPOSAL --> BEHAVIOR["Generated-behavior and policy checks"]
     BEHAVIOR -->|"Refused or constrained"| BOUNDED["Bounded product response"]
@@ -49,8 +51,10 @@ flowchart TD
     VALIDATE --> STATE["Canonical tasks and actions"]
     STATE --> POLICY["Deterministic policy"]
     POLICY --> RECOMMEND["Recommendation strategy"]
-    RECOMMEND --> REC_CHECK["Generated-behavior and policy checks"]
-    REC_CHECK --> EPISODE["Bounded episode"]
+    RECOMMEND --> REC_CHECK["Generated-behavior checks"]
+    REC_CHECK -->|"Refused or constrained"| BOUNDED
+    REC_CHECK -->|"Allowed"| REC_POLICY["Deterministic recommendation policy validation"]
+    REC_POLICY --> EPISODE["Bounded episode"]
     EPISODE --> EVENTS["Responses and outcomes"]
     EVENTS -->|"Optional partial-progress note"| REENTRY["User-owned re-entry checkpoint"]
     REENTRY -->|"Newest eligible checkpoint"| POLICY
@@ -64,7 +68,7 @@ These boundaries separate data ownership from application behavior. User-authore
 stored without first passing a semantic classifier. Sending that content to a provider,
 transforming or recommending it, and admitting it into durable personalization each require a
 different application-owned decision. They are defined in
-[ADR 0007](decisions/0007-cross-strategy-semantic-safety.md).
+[ADR 0008](decisions/0008-ai-trust-boundaries.md).
 
 | Boundary | Governs | Does not imply |
 |---|---|---|
