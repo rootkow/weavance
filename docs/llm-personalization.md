@@ -7,9 +7,10 @@ in Weavance. It is intentionally a starting point for discussion, not a final ar
 persistence model, provider choice, or implementation plan.
 
 The distinct AI trust boundaries are accepted in
-[ADR 0008](decisions/0008-ai-trust-boundaries.md); their exact enforcement mechanisms
-remain future decisions. Later documents and architecture decisions will define the evidence
-model, user controls, provider data rules, evaluation criteria, and delivery gates.
+[ADR 0008](decisions/0008-ai-trust-boundaries.md). Bounded recommendation egress is implemented
+under ADR 0010; broader generated-behavior enforcement, capture-interpretation egress, and
+personalization eligibility remain future work. Later documents and architecture decisions will
+define the evidence model, user controls, evaluation criteria, and delivery gates.
 
 ## Current state
 
@@ -18,7 +19,8 @@ Weavance does not learn durable preferences. The working prototype uses:
 - a provider-neutral [interpretation contract](interpretation-contract.md)
 - a deterministic line-based interpreter
 - user review before proposed tasks and actions become canonical state
-- a deterministic recommendation strategy and an opt-in OpenAI 80/20 ranking strategy
+- a deterministic recommendation strategy and an opt-in model-assisted impact-effort strategy
+  backed by OpenAI
 - persisted bounded recommendation episodes, explicit responses, reported outcomes, and re-entry
   checkpoints
 
@@ -59,8 +61,9 @@ provenance. Plausible language is not evidence that a suggestion is correct.
 
 User-owned storage, disclosure to a provider, generated application behavior, and personalization
 are different boundaries. Provider guardrails may help, but they cannot replace application policy.
-Before live model output or wider deployment, the relevant egress and generated-behavior designs
-must be explicit and evaluated across model-assisted, deterministic, and fallback paths.
+Each live model path requires an explicit, scope-appropriate egress and generated-behavior design.
+Broader model output or wider deployment requires evaluation across model-assisted,
+deterministic, and fallback paths.
 [ADR 0008](decisions/0008-ai-trust-boundaries.md) defines this separation.
 
 ### Important behavior stays bounded
@@ -143,16 +146,17 @@ and deletion in detail.
 
 ## Staged direction
 
-The broad sequence is:
+The current sequence is:
 
-1. Collect meaningful explicit recommendation context.
-2. Implement the provider-egress requirements in ADR 0009 and the generated-behavior boundary from
-   ADR 0008.
-3. Add one model-assisted interpretation strategy behind the existing contract.
-4. Add model-assisted recommendation without cross-session learning.
+1. Keep the implemented model-assisted impact-effort recommendation behind an explicit opt-in,
+   bounded egress envelope, typed output, and deterministic fallback.
+2. Expose meaningful explicit recommendation context in the UI.
+3. Define and enforce the broader generated-behavior boundary from ADR 0008 for deterministic,
+   hosted, and fallback paths.
+4. Select a provider and implement model-assisted capture interpretation under ADR 0009.
 5. Add user-managed explicit preferences.
 6. Introduce conservative learned hypotheses with inspection and correction controls.
-7. Compare strategies against explicit product and safety criteria.
+7. Compare strategies against explicit product and safety criteria before promoting them.
 
 Each stage should receive its own focused design discussion before implementation.
 
@@ -163,5 +167,5 @@ Follow-up documents and decisions will answer:
 - What generated behaviors require refusal, constraint, or review?
 - What evidence may form a learned hypothesis, and how is authority resolved?
 - What can the user inspect, confirm, correct, disable, export, or delete?
-- Which provider and configuration satisfy the data-egress requirements in ADR 0009?
+- Which provider and configuration satisfy ADR 0009 for hosted capture interpretation?
 - What tests and measurements are required before a strategy is promoted?

@@ -12,7 +12,7 @@
 | Canonical task and action materialization | Implemented at confirmation, with migration backfill |
 | Canonical task and action lifecycle | Implemented for listing, editing, completion, reopening, and archival |
 | Secondary task-management UI | Implemented for task and first-action editing, completion, reopening, and archival |
-| Bounded recommendation episodes | Implemented with deterministic and opt-in OpenAI 80/20 strategies plus persisted context/explanation snapshots |
+| Bounded recommendation episodes | Implemented with deterministic and opt-in model-assisted impact-effort strategies plus persisted context/explanation snapshots |
 | Pre-start responses and reported outcomes | Implemented as append-only episode events |
 | Re-entry checkpoints | Implemented for optional checkpoint capture, prioritized selection, and traceable consumption |
 | AI trust boundaries | Accepted in ADR 0008; bounded recommendation egress is implemented, while broader generated-behavior safety and personalization eligibility remain planned |
@@ -52,7 +52,11 @@ flowchart TD
     VALIDATE --> STATE["Canonical tasks and actions"]
     STATE --> POLICY["Deterministic policy"]
     POLICY --> RECOMMEND["Recommendation strategy"]
-    RECOMMEND --> REC_CHECK["Generated-behavior checks"]
+    RECOMMEND -->|"Deterministic"| REC_RESULT["Typed recommendation selection"]
+    RECOMMEND -->|"Hosted model"| REC_EGRESS["Recommendation egress rules"]
+    REC_EGRESS --> REC_HOSTED["Hosted ranking"]
+    REC_HOSTED --> REC_RESULT
+    REC_RESULT --> REC_CHECK["Generated-behavior checks"]
     REC_CHECK -->|"Refused or constrained"| BOUNDED
     REC_CHECK -->|"Allowed"| REC_POLICY["Deterministic recommendation policy validation"]
     REC_POLICY --> EPISODE["Bounded episode"]
@@ -78,10 +82,11 @@ different application-owned decision. They are defined in
 | Generated behavior | Typed output, valid references, policy, and safe application behavior | Content moderation of the user's private task store |
 | Personalization eligibility | What may become a preference or learned hypothesis | That repetition or storage makes an inference true |
 
-The current prototype implements user-owned storage, structural validation, and policy validation.
-Its optional OpenAI 80/20 strategy sends a bounded envelope of policy-eligible task/action text and
-planning metadata; [ADR 0010](decisions/0010-openai-80-20-recommendations.md) defines and tests that
-path. Capture interpretation remains local under the future boundary in
+The current prototype implements user-owned storage, structural validation, policy validation, and
+bounded recommendation egress. Its optional model-assisted impact-effort strategy uses OpenAI to
+rank a bounded envelope of policy-eligible task/action text and planning metadata;
+[ADR 0010](decisions/0010-openai-80-20-recommendations.md) defines and tests that path. Capture
+interpretation remains local under the future boundary in
 [ADR 0009](decisions/0009-hosted-model-data-egress.md). A broader generated-behavior safety policy
 and personalization eligibility remain future implementation work.
 
@@ -99,10 +104,11 @@ to consider.
 Recommendation begins with active task/action pairs and the episode's explicit context snapshot.
 The deterministic strategy prefers known deadlines, can consider recorded importance and duration,
 avoids immediately repeating the most recently closed task when another candidate exists, and
-otherwise uses stable creation order. The opt-in OpenAI strategy sees only the locally allowed
-candidates and returns one request-scoped reference plus relative impact and effort estimates. The
-application generates the displayed explanation and falls back deterministically on any provider
-failure. Neither strategy describes unknown difficulty or capacity as fact.
+otherwise uses stable creation order. The opt-in model-assisted impact-effort strategy is currently
+backed by OpenAI. It sees only the locally allowed candidates and returns one request-scoped
+reference plus relative impact and effort estimates. The application generates the displayed
+explanation and falls back deterministically on any provider failure. Neither strategy describes
+unknown difficulty or capacity as fact.
 
 The intended model roles, typed validation, responsibility split, and degraded behavior are
 documented in [Model-assisted workflows](model-assisted-workflows.md).
@@ -163,9 +169,9 @@ added when the interpretation workflow provides meaningful signals to observe. S
 
 ## Request path
 
-The numbered path below describes current behavior. Provider egress and generated-behavior checks
-will interpose at the strategy transitions after their focused mechanisms are designed and
-implemented.
+The numbered path below describes current behavior. The optional hosted recommendation strategy
+applies its implemented egress envelope before calling OpenAI. Capture-interpretation egress and a
+broader generated-behavior safety policy remain future work.
 
 1. The API stores the raw capture.
 2. An interpreter returns a typed proposal with provenance and uncertainty.
@@ -178,8 +184,10 @@ implemented.
 7. Future reviews should narrow questions to ambiguity that would materially change the next
    action.
 8. Deterministic policy removes inactive tasks and actions from consideration.
-9. The replaceable strategy combines eligible actions with the typed context snapshot and stores
-   one bounded recommendation episode.
+9. The replaceable strategy combines eligible actions with the typed context snapshot. The
+   deterministic strategy ranks locally; the opt-in model-assisted impact-effort strategy sends
+   only ADR 0010's allowlisted envelope and falls back locally on failure. The selected action is
+   stored as one bounded recommendation episode.
 10. The focused UI presents the entry point, stopping condition, and concise reason.
 11. Episode events record explicit responses and reported outcomes without inferring an answer
     from silence. Replacement and follow-on recommendations receive new immutable boundaries.

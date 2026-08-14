@@ -24,7 +24,7 @@ This decision originally reserved the first hosted-model workflow for capture in
 workflow first. The capture-interpreter allowlist below remains the governing boundary if hosted
 interpretation is implemented.
 
-### Initial egress allowlist
+### Hosted capture-interpretation egress allowlist
 
 A hosted `CaptureInterpreter` may receive only:
 
@@ -38,7 +38,7 @@ Persistent application identifiers are not sent. If the provider-facing schema n
 cross-references within one request, the adapter uses request-scoped opaque references and maps
 them to application identifiers locally.
 
-The initial hosted path will not receive:
+The hosted capture-interpretation path will not receive:
 
 - other captures, canonical tasks, actions, or re-entry checkpoints
 - recommendation episodes, responses, outcomes, or behavioral history
@@ -85,7 +85,7 @@ It must not include the user-authored or provider-generated text in operational 
 
 ### Provider requirements
 
-A provider is eligible for a later selection decision only if its API offering:
+A provider is eligible for hosted capture interpretation only if its API offering:
 
 - does not use API inputs or outputs to train or improve general models under the chosen terms and
   configuration
@@ -111,12 +111,13 @@ Before hosted interpretation is enabled, tests must show that:
 
 Generated-behavior safety and evaluation remain separate requirements under
 [ADR 0008](0008-ai-trust-boundaries.md). Satisfying this egress decision is necessary but not
-sufficient to enable live model output.
+sufficient to enable live hosted capture-interpretation output.
 
 ## Consequences
 
-- The first hosted workflow has a small, reviewable disclosure surface.
+- The planned hosted capture-interpretation workflow has a small, reviewable disclosure surface.
 - Interpretation quality cannot depend on unrelated history or cross-session personalization.
 - A provider can be replaced without changing core domain contracts or granting broader access.
-- Provider selection is blocked until current terms and configuration satisfy explicit criteria.
+- Provider selection for hosted capture interpretation is blocked until current terms and
+  configuration satisfy explicit criteria.
 - Additional model roles or context categories require deliberate follow-up decisions.

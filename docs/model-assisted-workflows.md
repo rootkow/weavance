@@ -4,12 +4,14 @@
 
 This document describes where a language model may participate in Weavance workflows and which
 application layers remain authoritative. It expands the
-[LLM and personalization principles](llm-personalization.md) without choosing a provider, prompt,
-model, or personalization design.
+[LLM and personalization principles](llm-personalization.md). ADR 0010 makes one provider, prompt,
+and model choice for recommendation ranking only; the broader workflow and personalization design
+remain provider-neutral.
 
 The interpretation protocol and deterministic fallback are implemented. Recommendation episodes,
-a provider-neutral recommendation strategy contract, deterministic fallback, and an opt-in OpenAI
-80/20 strategy are also implemented. The bounded hosted path follows
+a provider-neutral recommendation strategy contract, deterministic fallback, and an opt-in
+model-assisted impact-effort strategy backed by OpenAI are also implemented. The bounded hosted
+path follows
 [ADR 0010](decisions/0010-openai-80-20-recommendations.md). Broader generated-behavior and
 personalization boundaries from [ADR 0008](decisions/0008-ai-trust-boundaries.md) remain planned.
 
@@ -22,7 +24,7 @@ Model integration does not collapse interpretation, policy, and recommendation i
 |---|---|---|
 | Interpretation strategy | Propose structured meaning from a capture | Provider-neutral protocol and deterministic implementation exist |
 | Deterministic policy | Enforce state, user boundaries, eligibility, and references | Implemented |
-| Recommendation strategy | Select among eligible actions and propose one bounded commitment | Provider-neutral contract, deterministic strategy, and opt-in OpenAI 80/20 ranking exist |
+| Recommendation strategy | Select among eligible actions and propose one bounded commitment | Provider-neutral contract, deterministic strategy, and opt-in model-assisted impact-effort ranking exist |
 | Provider egress | Minimize and govern context sent outside the application | Recommendation envelope enforced by ADR 0010; interpretation remains local |
 | Generated-behavior safety | Constrain application-generated transformations and recommendations | AI ranking is structurally narrowed; broader policy remains planned |
 | Personalization eligibility | Admit only appropriate evidence into durable application-owned knowledge | Accepted; no durable personalization exists |
@@ -80,7 +82,7 @@ separate domain-model decision.
 ## Bounded recommendation
 
 Recommendation starts after deterministic policy removes inactive, archived, deferred, or
-otherwise ineligible tasks and actions. A future model-assisted strategy may receive:
+otherwise ineligible tasks and actions. A broader future model-assisted strategy may receive:
 
 - only the policy-eligible canonical task and action references
 - the current explicit context snapshot
@@ -98,10 +100,11 @@ The model cannot create a new canonical reference or restore an ineligible one. 
 must pass a provider-neutral proposal schema and deterministic policy validation before it becomes
 a persisted `RecommendationEpisode`.
 
-The implemented OpenAI strategy is narrower than the general target above. It receives only the
-allowlisted candidate envelope and can return one request-scoped reference plus relative impact and
-effort labels. Weavance supplies the canonical reference, entry point, stopping condition, and
-displayed explanation. Any provider or validation failure uses the deterministic strategy.
+The implemented model-assisted impact-effort strategy is narrower than the general target above.
+Its OpenAI adapter receives only the allowlisted candidate envelope and can return one
+request-scoped reference plus relative impact and effort labels. Weavance supplies the canonical
+reference, entry point, stopping condition, and displayed explanation. Any provider or validation
+failure uses the deterministic strategy.
 
 The episode schema and lifecycle are documented in the
 [recommendation contract](recommendation-contract.md).
@@ -159,9 +162,10 @@ it does not generate new language.
 This workflow boundary does not decide:
 
 - a hosted provider for capture interpretation under ADR 0009
-- prompt design or provider SDK integration
+- prompt design or provider SDK integration for hosted capture interpretation
 - the generated-behavior classifications or enforcement mechanism
-- provider-specific retention configuration and processing locations
+- provider-specific retention configuration and processing locations for hosted capture
+  interpretation
 - the personalization evidence model and precedence rules
 - user-facing controls for learned knowledge and provider data
 - strategy evaluation datasets, thresholds, or promotion gates

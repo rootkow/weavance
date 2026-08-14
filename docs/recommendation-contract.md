@@ -26,11 +26,12 @@ available-time filtering and avoids immediately repeating the most recently clos
 another candidate exists. The default strategy then prefers known deadlines, recorded importance,
 and stable creation order; an easier-work request can use known duration ranges to reorder actions.
 
-When explicitly enabled, the OpenAI 80/20 strategy receives request-scoped references and bounded
-candidate metadata, then returns one reference with relative impact and effort estimates. The
-application validates the reference and creates the explanation prose. Missing estimates remain
-unknown, and any provider failure returns to deterministic selection. The full egress boundary is
-defined in [ADR 0010](decisions/0010-openai-80-20-recommendations.md).
+When explicitly enabled, the model-assisted impact-effort strategy uses OpenAI to rank
+request-scoped references and bounded candidate metadata, then returns one reference with relative
+impact and effort estimates. The application validates the reference and creates the explanation
+prose. Missing estimates remain unknown, and any provider failure returns to deterministic
+selection. The full egress boundary is defined in
+[ADR 0010](decisions/0010-openai-80-20-recommendations.md).
 
 ## Append-only events
 

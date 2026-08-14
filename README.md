@@ -142,7 +142,8 @@ The API defaults work with the Compose database. To customize them, copy
 No model provider or API key is required. By default, the prototype uses a deterministic line-based
 interpreter and transparent deterministic recommendation strategy.
 
-To opt into OpenAI-powered 80/20 recommendation ranking, add these values to `apps/api/.env`:
+To opt into the model-assisted impact-effort recommendation strategy, currently backed by OpenAI
+and guided by the 80/20 heuristic, add these values to `apps/api/.env`:
 
 ```text
 WEAVANCE_RECOMMENDATION_STRATEGY=model_assisted_impact_effort
@@ -183,6 +184,11 @@ To run the entire stack with Compose instead:
 ```bash
 docker compose up --build
 ```
+
+Compose reads variable substitutions from the shell or a `.env` file beside `compose.yaml`; it
+does not read `apps/api/.env`. To enable the hosted recommendation strategy with Compose, put the
+same strategy and API-key values in the repository-root `.env` file before starting the stack.
+Optional model and timeout overrides belong there as well.
 
 ### Documentation site
 
