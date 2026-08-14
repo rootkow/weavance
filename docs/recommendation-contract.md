@@ -21,11 +21,16 @@ The current context snapshot supports optional available minutes, a user request
 easier, and explicit constraints. The first UI persists the empty/default snapshot; collecting
 those values from the user remains planned.
 
-The first strategy considers only active tasks with an active action. It prefers known deadlines,
-then recorded importance, then stable creation order. If available time or an easier-work request
-is supplied, known duration ranges can narrow or reorder eligible actions. When another candidate
-exists, it avoids immediately repeating the task from the most recently closed episode. Missing
-estimates remain unknown.
+Both strategies consider only active tasks with an active action. Deterministic policy applies
+available-time filtering and avoids immediately repeating the most recently closed task when
+another candidate exists. The default strategy then prefers known deadlines, recorded importance,
+and stable creation order; an easier-work request can use known duration ranges to reorder actions.
+
+When explicitly enabled, the OpenAI 80/20 strategy receives request-scoped references and bounded
+candidate metadata, then returns one reference with relative impact and effort estimates. The
+application validates the reference and creates the explanation prose. Missing estimates remain
+unknown, and any provider failure returns to deterministic selection. The full egress boundary is
+defined in [ADR 0010](decisions/0010-openai-80-20-recommendations.md).
 
 ## Append-only events
 

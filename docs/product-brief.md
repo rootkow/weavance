@@ -89,6 +89,7 @@ storing that content does not authorize Weavance to infer a condition, generate 
 advice, disclose it to a provider, or turn it into a durable trait.
 
 [ADR 0008](decisions/0008-ai-trust-boundaries.md) separates user-owned storage, provider
-egress, generated behavior, and personalization eligibility. The current deterministic prototype
-does not call a live provider or personalize across sessions. Its generated-behavior safety policy
-is accepted direction rather than implemented enforcement.
+egress, generated behavior, and personalization eligibility. The optional OpenAI recommender uses a
+small, typed ranking boundary defined by [ADR 0010](decisions/0010-openai-80-20-recommendations.md).
+The application does not personalize across sessions, and broader generated-behavior safety remains
+accepted direction rather than implemented enforcement.

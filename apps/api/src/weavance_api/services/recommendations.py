@@ -18,6 +18,13 @@ from weavance_api.models import (
 )
 from weavance_api.models.recommendation import EpisodeEventType
 from weavance_api.observability import get_logger
+from weavance_api.recommendation import (
+    RecommendationCandidate,
+    RecommendationContext,
+    RecommendationDecision,
+    RecommendationStrategy,
+)
+from weavance_api.recommendation.provider import get_recommendation_strategy
 from weavance_api.schemas.recommendation import (
     ContextSnapshot,
     EpisodeEventCreate,
@@ -70,6 +77,15 @@ class Candidate:
     action: Action
 
 
+@dataclass(frozen=True)
+class Selection:
+    candidate: Candidate
+    explanation_factors: list[dict[str, str]]
+    reason: str
+    strategy_name: str
+    strategy_version: str
+
+
 async def get_current_recommendation(
     session: AsyncSession,
 ) -> RecommendationEpisodeResponse | None:
@@ -81,6 +97,7 @@ async def create_recommendation(
     session: AsyncSession,
     *,
     context: ContextSnapshot,
+    strategy: RecommendationStrategy | None = None,
 ) -> RecommendationEpisodeResponse:
     current = await _get_current_episode(session)
     if current is not None:
@@ -115,12 +132,13 @@ async def create_recommendation(
         raise NoEligibleActionError
 
     recently_closed_task_id = await _latest_closed_task_id(session)
-    candidate = _choose_candidate(
+    selection = await _select_candidate(
         candidates,
         context=context,
         excluded_task_id=recently_closed_task_id,
+        strategy=strategy,
     )
-    episode = _build_episode(candidate, context=context, variant="normal")
+    episode = _build_episode(selection, context=context, variant="normal")
     session.add(episode)
     await session.commit()
     episode = await _load_episode(session, episode.id)
@@ -139,6 +157,7 @@ async def record_episode_event(
     *,
     episode_id: UUID,
     request: EpisodeEventCreate,
+    strategy: RecommendationStrategy | None = None,
 ) -> RecommendationTransitionResponse:
     try:
         episode = await _load_episode(session, episode_id, lock_for_update=True)
@@ -155,17 +174,26 @@ async def record_episode_event(
     replacement: RecommendationEpisode | None = None
     context = ContextSnapshot.model_validate(episode.context_snapshot)
     candidate = Candidate(task=episode.task, action=episode.action)
+    current_selection = Selection(
+        candidate=candidate,
+        explanation_factors=[
+            cast(dict[str, str], factor) for factor in episode.explanation_factors
+        ],
+        reason=episode.reason,
+        strategy_name=episode.strategy_name,
+        strategy_version=episode.strategy_version,
+    )
 
     if event_type == "resized":
         replacement = _build_episode(
-            candidate,
+            current_selection,
             context=context,
             variant="smaller",
             parent_episode_id=episode.id,
         )
     elif event_type == "overwhelmed":
         replacement = _build_episode(
-            candidate,
+            current_selection,
             context=context,
             variant="smallest",
             parent_episode_id=episode.id,
@@ -178,7 +206,11 @@ async def record_episode_event(
             if item.task.id != episode.task_id
         ]
         if alternatives:
-            selected = _choose_candidate(alternatives, context=context)
+            selected = await _select_candidate(
+                alternatives,
+                context=context,
+                strategy=strategy,
+            )
             replacement = _build_episode(
                 selected,
                 context=context,
@@ -187,7 +219,7 @@ async def record_episode_event(
             )
     elif event_type == "keep_going":
         replacement = _build_episode(
-            candidate,
+            current_selection,
             context=context,
             variant="continued",
             parent_episode_id=episode.id,
@@ -355,12 +387,124 @@ async def _latest_closed_task_id(session: AsyncSession) -> UUID | None:
     return task_id
 
 
+async def _select_candidate(
+    candidates: list[Candidate],
+    *,
+    context: ContextSnapshot,
+    excluded_task_id: UUID | None = None,
+    strategy: RecommendationStrategy | None = None,
+) -> Selection:
+    available = _available_candidates(
+        candidates,
+        context=context,
+        excluded_task_id=excluded_task_id,
+    )
+    configured_strategy = strategy or get_recommendation_strategy()
+    if configured_strategy is not None:
+        strategy_candidates = tuple(
+            RecommendationCandidate(
+                reference=f"candidate_{position}",
+                task_title=candidate.task.title,
+                action_description=candidate.action.description,
+                deadline=_deadline(candidate.task),
+                importance=_importance(candidate.task),
+                maximum_minutes=_maximum_minutes(candidate.action),
+            )
+            for position, candidate in enumerate(available, start=1)
+        )
+        try:
+            decision = await configured_strategy.select(
+                strategy_candidates,
+                context=RecommendationContext(
+                    available_minutes=context.available_minutes,
+                    easier_requested=context.easier_requested,
+                ),
+            )
+            return _selection_from_decision(
+                available,
+                strategy_candidates=strategy_candidates,
+                decision=decision,
+            )
+        except Exception as exc:
+            logger.warning(
+                "recommendation.provider.fallback",
+                provider="openai",
+                error_type=type(exc).__name__,
+            )
+
+    candidate = _choose_candidate(available, context=context)
+    factors, reason = _explanation(candidate)
+    return Selection(
+        candidate=candidate,
+        explanation_factors=factors,
+        reason=reason,
+        strategy_name=STRATEGY_NAME,
+        strategy_version=STRATEGY_VERSION,
+    )
+
+
+def _selection_from_decision(
+    candidates: list[Candidate],
+    *,
+    strategy_candidates: tuple[RecommendationCandidate, ...],
+    decision: RecommendationDecision,
+) -> Selection:
+    candidates_by_reference = {
+        strategy_candidate.reference: candidate
+        for strategy_candidate, candidate in zip(
+            strategy_candidates,
+            candidates,
+            strict=True,
+        )
+    }
+    candidate = candidates_by_reference.get(decision.candidate_reference)
+    if candidate is None:
+        raise ValueError("Recommendation strategy selected an unknown candidate")
+
+    return Selection(
+        candidate=candidate,
+        explanation_factors=[
+            {"kind": "principle", "value": "80_20"},
+            {"kind": "estimated_impact", "value": decision.estimated_impact},
+            {"kind": "estimated_effort", "value": decision.estimated_effort},
+        ],
+        reason=(
+            f"This looks {decision.estimated_impact}-impact and "
+            f"{decision.estimated_effort}-effort relative to your other active tasks. "
+            "Those are estimates based on the task wording."
+        ),
+        strategy_name=decision.strategy_name,
+        strategy_version=decision.strategy_version,
+    )
+
+
 def _choose_candidate(
     candidates: list[Candidate],
     *,
     context: ContextSnapshot,
     excluded_task_id: UUID | None = None,
 ) -> Candidate:
+    available = _available_candidates(
+        candidates,
+        context=context,
+        excluded_task_id=excluded_task_id,
+    )
+
+    return min(
+        available,
+        key=lambda candidate: _candidate_key(
+            candidate,
+            prefer_easier=context.easier_requested,
+        ),
+    )
+
+
+def _available_candidates(
+    candidates: list[Candidate],
+    *,
+    context: ContextSnapshot,
+    excluded_task_id: UUID | None = None,
+) -> list[Candidate]:
     available = [
         candidate
         for candidate in candidates
@@ -381,13 +525,7 @@ def _choose_candidate(
         if fitting:
             available = fitting
 
-    return min(
-        available,
-        key=lambda candidate: _candidate_key(
-            candidate,
-            prefer_easier=context.easier_requested,
-        ),
-    )
+    return available
 
 
 def _candidate_key(
@@ -423,12 +561,17 @@ def _deadline(task: Task) -> date | None:
 
 
 def _importance_rank(task: Task) -> int:
+    value = _importance(task)
+    if value is None:
+        return 3
+    return {"high": 0, "medium": 1, "low": 2}[value]
+
+
+def _importance(task: Task) -> Literal["low", "medium", "high"] | None:
     if task.importance is None:
-        return 3
+        return None
     value = task.importance.get("level")
-    if not isinstance(value, str):
-        return 3
-    return {"high": 0, "medium": 1, "low": 2}.get(value, 3)
+    return value if value in {"low", "medium", "high"} else None
 
 
 def _maximum_minutes(action: Action) -> int | None:
@@ -439,15 +582,17 @@ def _maximum_minutes(action: Action) -> int | None:
 
 
 def _build_episode(
-    candidate: Candidate,
+    selection: Selection,
     *,
     context: ContextSnapshot,
     variant: Literal["normal", "smaller", "smallest", "continued"],
     parent_episode_id: UUID | None = None,
 ) -> RecommendationEpisode:
+    candidate = selection.candidate
     task = candidate.task
     action = candidate.action
-    factors, reason = _explanation(candidate)
+    factors = selection.explanation_factors
+    reason = selection.reason
     entry_point = action.description
     stopping_condition = (
         f"You have completed this starting action. “{task.title}” can remain open."
@@ -487,8 +632,8 @@ def _build_episode(
         context_snapshot=context.model_dump(mode="json"),
         explanation_factors=factors,
         reason=reason,
-        strategy_name=STRATEGY_NAME,
-        strategy_version=STRATEGY_VERSION,
+        strategy_name=selection.strategy_name,
+        strategy_version=selection.strategy_version,
     )
 
 

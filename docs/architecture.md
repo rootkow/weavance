@@ -12,11 +12,11 @@
 | Canonical task and action materialization | Implemented at confirmation, with migration backfill |
 | Canonical task and action lifecycle | Implemented for listing, editing, completion, reopening, and archival |
 | Secondary task-management UI | Implemented for task and first-action editing, completion, reopening, and archival |
-| Bounded recommendation episodes | Implemented with a transparent deterministic strategy and persisted context/explanation snapshots |
+| Bounded recommendation episodes | Implemented with deterministic and opt-in OpenAI 80/20 strategies plus persisted context/explanation snapshots |
 | Pre-start responses and reported outcomes | Implemented as append-only episode events |
 | Re-entry checkpoints | Implemented for optional checkpoint capture, prioritized selection, and traceable consumption |
-| AI trust boundaries | Accepted in ADR 0008; provider egress, generated-behavior safety, and personalization eligibility are not implemented |
-| Hosted-model data egress | Initial allowlist and provider requirements accepted in ADR 0009; not implemented |
+| AI trust boundaries | Accepted in ADR 0008; bounded recommendation egress is implemented, while broader generated-behavior safety and personalization eligibility remain planned |
+| Hosted-model data egress | Opt-in OpenAI recommendation ranking implements the ADR 0010 allowlist; capture interpretation remains local |
 | Raw capture and complete proposal-history UI | Not designed yet |
 
 The current user-facing path saves a capture, creates a versioned interpretation, and lets the user
@@ -78,11 +78,12 @@ different application-owned decision. They are defined in
 | Generated behavior | Typed output, valid references, policy, and safe application behavior | Content moderation of the user's private task store |
 | Personalization eligibility | What may become a preference or learned hypothesis | That repetition or storage makes an inference true |
 
-The current deterministic prototype implements user-owned storage, structural validation, and
-policy validation. Provider egress does not occur because there is no live model. Generated-behavior
-safety policy and personalization eligibility remain future implementation work. The first hosted
-interpretation path's data allowlist, enforcement expectations, and provider requirements are
-defined in [ADR 0009](decisions/0009-hosted-model-data-egress.md).
+The current prototype implements user-owned storage, structural validation, and policy validation.
+Its optional OpenAI 80/20 strategy sends a bounded envelope of policy-eligible task/action text and
+planning metadata; [ADR 0010](decisions/0010-openai-80-20-recommendations.md) defines and tests that
+path. Capture interpretation remains local under the future boundary in
+[ADR 0009](decisions/0009-hosted-model-data-egress.md). A broader generated-behavior safety policy
+and personalization eligibility remain future implementation work.
 
 The interpretation layer converts free-form language and available context into structured
 proposals. A model may suggest task boundaries, possible actions, urgency, duration, or
@@ -95,12 +96,13 @@ dependency eligibility, completed or archived state, and the precedence of user 
 Subjective values such as task duration remain sourced estimates for the recommendation strategy
 to consider.
 
-The current recommendation strategy chooses among active task/action pairs using the episode's
-explicit context snapshot. It prefers known deadlines, can consider recorded importance and
-duration when available, avoids immediately repeating the most recently closed task when another
-candidate exists, and otherwise uses stable creation order with an honest fallback explanation. It
-never describes unknown difficulty or capacity as fact. Later strategies may use a model,
-personalization, or a hybrid without changing the episode lifecycle.
+Recommendation begins with active task/action pairs and the episode's explicit context snapshot.
+The deterministic strategy prefers known deadlines, can consider recorded importance and duration,
+avoids immediately repeating the most recently closed task when another candidate exists, and
+otherwise uses stable creation order. The opt-in OpenAI strategy sees only the locally allowed
+candidates and returns one request-scoped reference plus relative impact and effort estimates. The
+application generates the displayed explanation and falls back deterministically on any provider
+failure. Neither strategy describes unknown difficulty or capacity as fact.
 
 The intended model roles, typed validation, responsibility split, and degraded behavior are
 documented in [Model-assisted workflows](model-assisted-workflows.md).

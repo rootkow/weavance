@@ -20,5 +20,7 @@ the architectural decisions behind the project.
   models, the authority boundaries, and the staged direction for adaptive behavior.
 - [Model-assisted workflows](model-assisted-workflows.md) describes how interpretation,
   recommendation, re-entry, validation, and fallback fit together.
+- [OpenAI 80/20 recommendations](decisions/0010-openai-80-20-recommendations.md) records the first
+  opt-in hosted ranking path and its bounded data contract.
 
 Architectural decisions are preserved as ADRs in the **Decisions** section.

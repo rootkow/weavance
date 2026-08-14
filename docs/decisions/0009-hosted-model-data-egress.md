@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-08-10
 - Extends: [ADR 0008](0008-ai-trust-boundaries.md)
+- Sequencing revised by: [ADR 0010](0010-openai-80-20-recommendations.md)
 
 ## Context
 
@@ -18,9 +19,10 @@ one useful model-assisted workflow without creating general access to the user's
 
 ## Decision
 
-The first hosted-model workflow will be capture interpretation. Provider selection and SDK details
-remain a separate decision. Until then, the deterministic interpreter remains the default and no
-provider egress occurs.
+This decision originally reserved the first hosted-model workflow for capture interpretation.
+[ADR 0010](0010-openai-80-20-recommendations.md) later authorized a narrower recommendation-ranking
+workflow first. The capture-interpreter allowlist below remains the governing boundary if hosted
+interpretation is implemented.
 
 ### Initial egress allowlist
 

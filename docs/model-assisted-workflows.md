@@ -7,11 +7,11 @@ application layers remain authoritative. It expands the
 [LLM and personalization principles](llm-personalization.md) without choosing a provider, prompt,
 model, or personalization design.
 
-The interpretation protocol and deterministic fallback are implemented. Recommendation episodes
-and a versioned deterministic selection strategy are also implemented, but a separate pluggable
-recommendation-strategy interface does not exist yet. The distinct provider-egress,
-generated-behavior, and personalization boundaries are accepted in
-[ADR 0008](decisions/0008-ai-trust-boundaries.md) but are not implemented.
+The interpretation protocol and deterministic fallback are implemented. Recommendation episodes,
+a provider-neutral recommendation strategy contract, deterministic fallback, and an opt-in OpenAI
+80/20 strategy are also implemented. The bounded hosted path follows
+[ADR 0010](decisions/0010-openai-80-20-recommendations.md). Broader generated-behavior and
+personalization boundaries from [ADR 0008](decisions/0008-ai-trust-boundaries.md) remain planned.
 
 ## Responsibility split
 
@@ -22,9 +22,9 @@ Model integration does not collapse interpretation, policy, and recommendation i
 |---|---|---|
 | Interpretation strategy | Propose structured meaning from a capture | Provider-neutral protocol and deterministic implementation exist |
 | Deterministic policy | Enforce state, user boundaries, eligibility, and references | Implemented |
-| Recommendation strategy | Select among eligible actions and propose one bounded commitment | Versioned deterministic implementation exists; pluggable interface is future work |
-| Provider egress | Minimize and govern context sent outside the application | Initial requirements accepted in ADR 0009; no live provider path exists |
-| Generated-behavior safety | Constrain application-generated transformations and recommendations | Accepted; not implemented |
+| Recommendation strategy | Select among eligible actions and propose one bounded commitment | Provider-neutral contract, deterministic strategy, and opt-in OpenAI 80/20 ranking exist |
+| Provider egress | Minimize and govern context sent outside the application | Recommendation envelope enforced by ADR 0010; interpretation remains local |
+| Generated-behavior safety | Constrain application-generated transformations and recommendations | AI ranking is structurally narrowed; broader policy remains planned |
 | Personalization eligibility | Admit only appropriate evidence into durable application-owned knowledge | Accepted; no durable personalization exists |
 | User review | Correct or reject proposed task and action meaning | Implemented for tasks and first actions |
 
@@ -95,13 +95,16 @@ It may propose one commitment containing:
 - strategy and schema version information
 
 The model cannot create a new canonical reference or restore an ineligible one. Its complete output
-must pass a provider-neutral proposal schema, the generated-behavior safety boundary, and
-deterministic policy validation before it becomes a persisted `RecommendationEpisode`.
+must pass a provider-neutral proposal schema and deterministic policy validation before it becomes
+a persisted `RecommendationEpisode`.
 
-The current episode schema and lifecycle are documented in the
-[recommendation contract](recommendation-contract.md). Before adding a model-assisted recommender,
-Weavance needs a provider-neutral strategy interface and proposal type separate from the persisted
-episode model.
+The implemented OpenAI strategy is narrower than the general target above. It receives only the
+allowlisted candidate envelope and can return one request-scoped reference plus relative impact and
+effort labels. Weavance supplies the canonical reference, entry point, stopping condition, and
+displayed explanation. Any provider or validation failure uses the deterministic strategy.
+
+The episode schema and lifecycle are documented in the
+[recommendation contract](recommendation-contract.md).
 
 ## Re-entry after interruption
 
@@ -155,7 +158,7 @@ it does not generate new language.
 
 This workflow boundary does not decide:
 
-- which hosted model and provider satisfy ADR 0009
+- a hosted provider for capture interpretation under ADR 0009
 - prompt design or provider SDK integration
 - the generated-behavior classifications or enforcement mechanism
 - provider-specific retention configuration and processing locations

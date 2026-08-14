@@ -391,6 +391,8 @@ export function App() {
     recommendation?.explanation_factors.some(
       (factor) => factor.kind === "reentry_checkpoint",
     ) ?? false;
+  const isAI80_20Recommendation =
+    recommendation?.strategy_name === "openai-80-20";
 
   return (
     <main className="app-shell">
@@ -440,7 +442,9 @@ export function App() {
                   ? "Only a preparation step"
                   : isReentryRecommendation
                     ? "A saved way back"
-                    : "One bounded step"}
+                    : isAI80_20Recommendation
+                      ? "80/20 AI pick"
+                      : "One bounded step"}
               </span>
             </div>
 

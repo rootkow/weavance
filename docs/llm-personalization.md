@@ -13,17 +13,18 @@ model, user controls, provider data rules, evaluation criteria, and delivery gat
 
 ## Current state
 
-Weavance does not currently call a live language model or learn durable preferences. The working
-prototype uses:
+Weavance does not learn durable preferences. The working prototype uses:
 
 - a provider-neutral [interpretation contract](interpretation-contract.md)
 - a deterministic line-based interpreter
 - user review before proposed tasks and actions become canonical state
-- a deterministic recommendation strategy
+- a deterministic recommendation strategy and an opt-in OpenAI 80/20 ranking strategy
 - persisted bounded recommendation episodes, explicit responses, reported outcomes, and re-entry
   checkpoints
 
-The current UI does not yet collect useful recommendation context such as available time or an
+The hosted strategy can only select a request-scoped eligible reference and estimate relative
+impact and effort; Weavance owns the displayed commitment and deterministic fallback. The current
+UI does not yet collect useful recommendation context such as available time or an
 easier-work request. The application also does not yet implement a generated-behavior safety policy
 or personalization eligibility rules.
 

@@ -13,10 +13,11 @@ clear stopping point. Your full task list remains available when you request it 
 over the main screen.
 
 > **Personal project and safety:** Weavance is an experimental project created by and for its
-> author, not a generally available or supported product. The current deterministic prototype does
-> not semantically classify user-authored text, does not call a live LLM, and has no implemented
-> generated-behavior safety policy. Do not deploy it unattended or publicly. Do not use it to
-> facilitate harm or rely on it for emergency, medical, mental-health, legal, or financial guidance.
+> author, not a generally available or supported product. The optional OpenAI recommender sends
+> selected active task and action wording to a hosted model, and the application does not yet have
+> a comprehensive generated-behavior safety policy. Do not deploy it unattended or publicly. Do
+> not use it to facilitate harm or rely on it for emergency, medical, mental-health, legal, or
+> financial guidance.
 > See the [AI trust-boundary decision](docs/decisions/0008-ai-trust-boundaries.md).
 
 ## Why Weavance
@@ -138,10 +139,22 @@ cp apps/web/.env.example apps/web/.env
 The API defaults work with the Compose database. To customize them, copy
 `apps/api/.env.example` to `apps/api/.env` and edit the values.
 
-No model provider or API key is required. The current prototype uses a deterministic line-based
-fallback that turns each nonblank line into an editable task and starting action, followed by a
-transparent deterministic recommendation strategy. Future hosted or local models can replace
-either strategy through their provider-neutral boundaries.
+No model provider or API key is required. By default, the prototype uses a deterministic line-based
+interpreter and transparent deterministic recommendation strategy.
+
+To opt into OpenAI-powered 80/20 recommendation ranking, add these values to `apps/api/.env`:
+
+```text
+WEAVANCE_RECOMMENDATION_STRATEGY=openai_80_20
+OPENAI_API_KEY=your_api_key
+```
+
+This sends the wording of policy-eligible active tasks and starting actions, plus bounded deadline,
+importance, duration, and explicit time/ease context, to the OpenAI API. It does not send raw
+captures, persistent IDs, history, re-entry notes, or a user profile. Calls use structured outputs
+and `store=false`; default OpenAI abuse-monitoring retention may still apply. If the key is missing
+or the provider fails, Weavance automatically uses the deterministic strategy. See
+[ADR 0010](docs/decisions/0010-openai-80-20-recommendations.md) for the complete boundary.
 
 Start PostgreSQL and apply the schema:
 
@@ -217,4 +230,6 @@ GitHub Actions runs the same checks against an isolated PostgreSQL service.
   re-entry, validation, and degraded behavior
 - [Hosted-model data egress](docs/decisions/0009-hosted-model-data-egress.md): the initial outbound
   data allowlist and provider requirements
+- [OpenAI 80/20 recommendations](docs/decisions/0010-openai-80-20-recommendations.md): the opt-in
+  hosted ranking strategy, egress envelope, and deterministic fallback
 - [Architecture decisions](docs/decisions): accepted and superseded ADRs
