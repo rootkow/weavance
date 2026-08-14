@@ -20,7 +20,7 @@ requirements continue to apply.
 
 Weavance may use the OpenAI Responses API as an opt-in recommendation strategy. The default remains
 the deterministic strategy. An operator deliberately enables the hosted path with
-`WEAVANCE_RECOMMENDATION_STRATEGY=openai_80_20` and an API key.
+`WEAVANCE_RECOMMENDATION_STRATEGY=model_assisted_impact_effort` and an API key.
 
 The strategy applies the 80/20 rule as a relative ranking heuristic: prefer a supplied action that
 appears capable of high useful impact for low effort, without equating “shortest” with “best.” The

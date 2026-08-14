@@ -4,10 +4,12 @@ from weavance_api.recommendation.contract import (
     RecommendationDecision,
     RecommendationStrategy,
 )
-from weavance_api.recommendation.openai_80_20 import OpenAI80_20Strategy
+from weavance_api.recommendation.impact_effort import (
+    ModelAssistedImpactEffortStrategy,
+)
 
 __all__ = [
-    "OpenAI80_20Strategy",
+    "ModelAssistedImpactEffortStrategy",
     "RecommendationCandidate",
     "RecommendationContext",
     "RecommendationDecision",

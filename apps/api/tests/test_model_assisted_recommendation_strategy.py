@@ -13,16 +13,16 @@ from weavance_api.recommendation import (
     RecommendationContext,
     RecommendationDecision,
 )
-from weavance_api.recommendation.openai_80_20 import (
-    OpenAI80_20Strategy,
-    OpenAIRecommendationSelection,
+from weavance_api.recommendation.impact_effort import (
+    ImpactEffortSelection,
+    ModelAssistedImpactEffortStrategy,
 )
 from weavance_api.schemas.recommendation import ContextSnapshot
 from weavance_api.services.recommendations import Candidate, _select_candidate
 
 
 class FakeResponses:
-    def __init__(self, selection: OpenAIRecommendationSelection | None) -> None:
+    def __init__(self, selection: ImpactEffortSelection | None) -> None:
         self.selection = selection
         self.request: dict[str, Any] | None = None
 
@@ -32,19 +32,19 @@ class FakeResponses:
 
 
 class FakeOpenAI:
-    def __init__(self, selection: OpenAIRecommendationSelection | None) -> None:
+    def __init__(self, selection: ImpactEffortSelection | None) -> None:
         self.responses = FakeResponses(selection)
 
 
-async def test_openai_strategy_sends_bounded_egress_and_returns_typed_selection() -> None:
+async def test_model_assisted_strategy_sends_bounded_egress_and_returns_typed_selection() -> None:
     fake_client = FakeOpenAI(
-        OpenAIRecommendationSelection(
+        ImpactEffortSelection(
             candidate_reference="candidate_2",
             estimated_impact="high",
             estimated_effort="low",
         )
     )
-    strategy = OpenAI80_20Strategy(
+    strategy = ModelAssistedImpactEffortStrategy(
         client=cast(AsyncOpenAI, fake_client),
         model="gpt-5.6-luna",
     )
@@ -72,14 +72,14 @@ async def test_openai_strategy_sends_bounded_egress_and_returns_typed_selection(
     )
 
     assert decision.candidate_reference == "candidate_2"
-    assert decision.strategy_name == "openai-80-20"
+    assert decision.strategy_name == "model-assisted-impact-effort"
     assert decision.strategy_version == "1:gpt-5.6-luna"
 
     request = fake_client.responses.request
     assert request is not None
     assert request["store"] is False
     assert request["reasoning"] == {"effort": "low"}
-    assert request["text_format"] is OpenAIRecommendationSelection
+    assert request["text_format"] is ImpactEffortSelection
     envelope = json.loads(request["input"])
     assert envelope == {
         "goal": "Select one high-impact, low-effort candidate using the 80/20 principle.",
@@ -108,12 +108,12 @@ async def test_openai_strategy_sends_bounded_egress_and_returns_typed_selection(
     assert all("id" not in candidate for candidate in envelope["candidates"])
 
 
-async def test_openai_strategy_rejects_unknown_candidate_reference() -> None:
-    strategy = OpenAI80_20Strategy(
+async def test_model_assisted_strategy_rejects_unknown_candidate_reference() -> None:
+    strategy = ModelAssistedImpactEffortStrategy(
         client=cast(
             AsyncOpenAI,
             FakeOpenAI(
-                OpenAIRecommendationSelection(
+                ImpactEffortSelection(
                     candidate_reference="made_up",
                     estimated_impact="high",
                     estimated_effort="low",
@@ -200,7 +200,7 @@ async def test_model_decision_becomes_bounded_estimated_explanation() -> None:
                 candidate_reference=candidates[0].reference,
                 estimated_impact="high",
                 estimated_effort="low",
-                strategy_name="openai-80-20",
+                strategy_name="model-assisted-impact-effort",
                 strategy_version="1:gpt-5.6-luna",
             )
 
@@ -236,7 +236,7 @@ async def test_model_decision_becomes_bounded_estimated_explanation() -> None:
         strategy=cast(Any, FixedStrategy()),
     )
 
-    assert selection.strategy_name == "openai-80-20"
+    assert selection.strategy_name == "model-assisted-impact-effort"
     assert selection.strategy_version == "1:gpt-5.6-luna"
     assert selection.explanation_factors == [
         {"kind": "principle", "value": "80_20"},

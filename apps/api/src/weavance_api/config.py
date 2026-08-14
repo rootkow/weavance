@@ -12,7 +12,10 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://weavance:weavance@localhost:5432/weavance"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     log_format: Literal["auto", "console", "json"] = "auto"
-    recommendation_strategy: Literal["deterministic", "openai_80_20"] = "deterministic"
+    recommendation_strategy: Literal[
+        "deterministic",
+        "model_assisted_impact_effort",
+    ] = "deterministic"
     openai_api_key: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices("WEAVANCE_OPENAI_API_KEY", "OPENAI_API_KEY"),

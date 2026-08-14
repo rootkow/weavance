@@ -145,7 +145,7 @@ interpreter and transparent deterministic recommendation strategy.
 To opt into OpenAI-powered 80/20 recommendation ranking, add these values to `apps/api/.env`:
 
 ```text
-WEAVANCE_RECOMMENDATION_STRATEGY=openai_80_20
+WEAVANCE_RECOMMENDATION_STRATEGY=model_assisted_impact_effort
 OPENAI_API_KEY=your_api_key
 ```
 
